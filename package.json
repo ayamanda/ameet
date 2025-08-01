@@ -43,7 +43,7 @@
     "react-qr-code": "^2.0.12",
     "sonner": "^2.0.1",
     "stream-chat": "^9.7.0",
-    "stream-chat-react": "^13.1.0",
+    "stream-chat-react": "^13.3.0",
     "tailwind-merge": "^2.2.1",
     "tailwindcss-animate": "^1.0.7",
     "uuid": "^9.0.1",
