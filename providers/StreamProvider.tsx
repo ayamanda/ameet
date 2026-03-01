@@ -1,6 +1,7 @@
 'use client';
 
 import { ReactNode, useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { StreamVideoClient, StreamVideo, StreamTheme, User } from '@stream-io/video-react-sdk';
 import { StreamChat } from 'stream-chat';
 import { Chat } from 'stream-chat-react';
@@ -19,6 +20,7 @@ type StreamUserType = {
 };
 
 const StreamProvider = ({ children }: { children: ReactNode }) => {
+  const pathname = usePathname();
   const [videoClient, setVideoClient] = useState<StreamVideoClient>();
   const [chatClient, setChatClient] = useState<StreamChat>();
   const [chatError, setChatError] = useState<Error>();
@@ -145,8 +147,19 @@ const StreamProvider = ({ children }: { children: ReactNode }) => {
     return <div>Error: {chatError.message}</div>;
   }
 
+  // Routes that don't need Stream: show page content (Clerk sign-in/sign-up, landing, etc.)
+  const isPublicRoute =
+    pathname === '/' ||
+    pathname?.startsWith('/sign-in') ||
+    pathname?.startsWith('/sign-up') ||
+    pathname?.startsWith('/user-profile');
+  if (isPublicRoute && isLoaded) {
+    return <>{children}</>;
+  }
+
   if (!videoClient || !chatClient) {
-    if (isLoaded && !user) {
+    // Only show "Join as guest" on meeting routes; other routes show loader until Stream is ready.
+    if (pathname?.startsWith('/meeting/') && isLoaded && !user) {
       return <GuestUser onJoin={(username) => setTempUsername(username)} />;
     }
     return <Loader />;
