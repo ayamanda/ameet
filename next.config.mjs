@@ -1,3 +1,8 @@
+import { dirname } from 'path';
+import { fileURLToPath } from 'url';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
@@ -8,18 +13,9 @@ const nextConfig = {
       },
     ],
   },
-  experimental: {
-    esmExternals: false,
+  turbopack: {
+    root: __dirname,
   },
-  // Add this to handle client-side rendering for responsive components
-  webpack: (config) => {
-    config.resolve.fallback = {
-      ...config.resolve.fallback,
-      fs: false,
-    };
-    return config;
-  },
-
 };
 
 export default nextConfig;

@@ -3,149 +3,189 @@
 import { motion } from 'framer-motion';
 import { useUser } from '@clerk/nextjs';
 import MeetingTypeList from '@/components/MeetingTypeList';
-import { Calendar, Clock, Users } from 'lucide-react';
+import { Video, Sparkles, Activity, BarChart, TrendingUp, MessageSquare } from 'lucide-react';
 
 const Home = () => {
   const now = new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' });
   const dateTime = new Date(now);
-
   const time = dateTime.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
   const date = (new Intl.DateTimeFormat('en-IN', { dateStyle: 'full' })).format(dateTime);
 
-  let greeting = '';
-  let emoji = '';
-  const hour = dateTime.getHours();
-  if (hour >= 5 && hour < 12) {
-    greeting = 'Good morning';
-    emoji = '🌅';
-  } else if (hour >= 12 && hour < 17) {
-    greeting = 'Good afternoon';
-    emoji = '☀️';
-  } else if (hour >= 17 && hour < 21) {
-    greeting = 'Good evening';
-    emoji = '🌆';
-  } else {
-    greeting = 'Good night';
-    emoji = '🌙';
-  }
-
   const { user } = useUser();
 
+  const statCards = [
+    { label: 'Total Meetings', value: '250+', change: '+10%', icon: Video, color: 'text-emerald-400' },
+    { label: 'AI Insights', value: '1,800+', change: '+10%', icon: Sparkles, color: 'text-emerald-400' },
+    { label: 'Engagement', value: '87%', change: '-10%', icon: Activity, color: 'text-red-400', isNegative: true },
+    { label: 'Analytics', value: '94%', change: '+10%', icon: BarChart, color: 'text-emerald-400' },
+  ];
+
   return (
-    <section className="flex size-full flex-col gap-8 text-white">
-      {/* Hero Section with enhanced styling */}
-      <motion.div 
+    <section className="flex size-full flex-col gap-6 text-white pb-10">
+
+      {/* Header Section */}
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4"
+      >
+        <div>
+          <h1 className="text-3xl font-bold bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent">
+            Welcome, {user?.firstName || 'User'}
+          </h1>
+          <p className="text-slate-400 font-medium mt-1">{date} • {time}</p>
+        </div>
+      </motion.div>
+
+      {/* Action Buttons (MeetingTypeList) */}
+      <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="relative w-full overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950"
+        transition={{ delay: 0.1 }}
       >
-        {/* Grid background */}
-        <div className="absolute inset-0 bg-[url('/grid.svg')] bg-center opacity-20 [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))]" />
-        
-        {/* Animated background elements */}
-        <div className="absolute inset-0">
-          <div className="absolute right-8 top-8 size-32 animate-pulse rounded-full bg-blue-500/5 blur-2xl" />
-          <div className="absolute bottom-12 left-12 size-24 animate-pulse rounded-full bg-purple-500/5 blur-xl delay-1000" />
-          <div className="bg-pink-500/3 absolute left-1/2 top-1/2 size-96 -translate-x-1/2 -translate-y-1/2 animate-pulse rounded-full blur-3xl delay-500" />
-        </div>
-        
-        <div className="relative z-10 grid grid-cols-1 gap-8 p-8 md:grid-cols-2 lg:p-12">
-          {/* Left section with greeting and user info */}
-          <div className="flex flex-col justify-between">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.2, duration: 0.4 }}
-              className="flex flex-col gap-4"
-            >
-              <div className="inline-flex max-w-[300px] items-center gap-3 rounded-2xl border border-slate-700/40 bg-slate-900/60 px-4 py-3 backdrop-blur-md">
-                <span className="text-lg font-medium text-white/95">
-                  {greeting} {emoji}
-                </span>
-              </div>
-              
-              <motion.h2 
-                className="text-2xl font-bold text-white/90"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3, duration: 0.4 }}
-              >
-                Welcome back, {user?.firstName || 'User'}!
-              </motion.h2>
-            </motion.div>
-
-            {/* Stats cards */}
-            <motion.div 
-              className="mt-6 grid grid-cols-2 gap-4"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4, duration: 0.4 }}
-            >
-              <div className="rounded-xl border border-slate-700/40 bg-slate-900/60 p-4 backdrop-blur-md">
-                <div className="mb-2 flex items-center gap-2">
-                  <Calendar className="size-4 text-blue-400" />
-                  <span className="text-sm font-medium text-blue-400">Today&apos;s Meetings</span>
-                </div>
-                <p className="text-2xl font-bold">0</p>
-              </div>
-              <div className="rounded-xl border border-slate-700/40 bg-slate-900/60 p-4 backdrop-blur-md">
-                <div className="mb-2 flex items-center gap-2">
-                  <Users className="size-4 text-purple-400" />
-                  <span className="text-sm font-medium text-purple-400">Total Participants</span>
-                </div>
-                <p className="text-2xl font-bold">0</p>
-              </div>
-            </motion.div>
-          </div>
-
-          {/* Right section with time and date */}
-          <motion.div 
-            className="flex flex-col items-end justify-between"
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.5, duration: 0.4 }}
-          >
-            <div className="flex items-center gap-3 rounded-2xl border border-slate-700/40 bg-slate-900/60 px-4 py-3 backdrop-blur-md">
-              <Clock className="size-5 text-white/70" />
-              <span className="text-lg font-medium text-white/90">{time}</span>
-            </div>
-            
-            <motion.div 
-              className="text-right"
-              animate={{ 
-                textShadow: [
-                  "0 0 20px rgba(255,255,255,0.1)",
-                  "0 0 30px rgba(255,255,255,0.2)",
-                  "0 0 20px rgba(255,255,255,0.1)"
-                ]
-              }}
-              transition={{ duration: 3, repeat: Infinity }}
-            >
-              <h1 className="text-4xl font-black text-white drop-shadow-2xl sm:text-5xl lg:text-7xl">
-                {time}
-              </h1>
-              <p className="mt-2 text-lg font-semibold text-slate-300 drop-shadow-lg sm:text-xl lg:text-2xl">
-                {date}
-              </p>
-            </motion.div>
-          </motion.div>
-        </div>
-        
-        {/* Bottom gradient accent */}
-        <div className="absolute bottom-0 left-0 h-2 w-full bg-gradient-to-r from-blue-500/50 via-purple-500/50 to-pink-500/50 opacity-60" />
-      </motion.div>
-
-      {/* Quick Actions Section */}
-      <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.6, duration: 0.6 }}
-        className="w-full"
-      >
-        <h2 className="mb-6 text-2xl font-bold text-white/90">Quick Actions</h2>
         <MeetingTypeList />
       </motion.div>
+
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+
+        {/* Left Column (Stats + Chart + Recent) */}
+        <div className="xl:col-span-2 flex flex-col gap-6">
+
+          {/* Top Stat Cards */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {statCards.map((stat, idx) => (
+              <motion.div
+                key={stat.label}
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.2 + idx * 0.1 }}
+                className="relative overflow-hidden rounded-2xl border border-white/10 bg-slate-900/40 p-5 backdrop-blur-xl transition-all hover:bg-slate-900/60 hover:border-emerald-500/30 group"
+              >
+                <div className="absolute -right-4 -top-4 size-24 rounded-full bg-emerald-500/5 blur-2xl transition-all group-hover:bg-emerald-500/10" />
+                <div className="flex items-center gap-2 mb-4">
+                  <stat.icon className={`size-5 ${stat.color}`} />
+                </div>
+                <p className="text-sm font-medium text-slate-400 uppercase tracking-wider">{stat.label}</p>
+                <div className="flex items-end gap-3 mt-1">
+                  <h3 className="text-2xl font-bold text-white">{stat.value}</h3>
+                  <span className={`text-xs font-bold mb-1 ${stat.isNegative ? 'text-red-400' : 'text-emerald-400'}`}>
+                    {stat.change}
+                  </span>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+
+          {/* Meeting Activity Chart (Mock) */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4 }}
+            className="rounded-3xl border border-white/10 bg-slate-900/40 p-6 backdrop-blur-xl relative overflow-hidden min-h-[300px] flex flex-col"
+          >
+            <div className="absolute inset-0 bg-gradient-to-b from-emerald-500/5 to-transparent pointer-events-none" />
+            <div className="flex justify-between items-center mb-6 relative z-10">
+              <h2 className="text-lg font-bold text-white">Meeting Activity</h2>
+              <div className="text-xs font-medium text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20">This Year</div>
+            </div>
+            {/* Visual mock of a chart */}
+            <div className="flex-1 w-full relative h-[200px] flex items-end gap-2 z-10">
+              {[40, 70, 45, 90, 60, 100, 40, 65, 45, 80].map((h, i) => (
+                <div key={i} className="flex-1 bg-gradient-to-t from-emerald-500/20 to-emerald-400/50 rounded-t-sm relative group overflow-hidden" style={{ height: `${h}%` }}>
+                  <div className="absolute inset-x-0 bottom-0 top-0 bg-emerald-400 opacity-0 group-hover:opacity-20 transition-opacity" />
+                  <div className="absolute top-0 inset-x-0 h-1 bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.8)]" />
+                </div>
+              ))}
+              {/* Grid lines */}
+              <div className="absolute inset-0 flex flex-col justify-between pointer-events-none">
+                {[0, 1, 2, 3, 4].map(i => (
+                  <div key={i} className="w-full border-b border-white/5 h-0" />
+                ))}
+              </div>
+            </div>
+            <div className="flex justify-between mt-4 text-xs font-medium text-slate-500 z-10 px-2 sm:px-6">
+              <span className="hidden sm:inline">May</span>
+              <span>Jun</span>
+              <span className="hidden sm:inline">Jul</span>
+              <span>Aug</span>
+              <span className="hidden sm:inline">Sep</span>
+              <span>Oct</span>
+              <span className="hidden sm:inline">Nov</span>
+              <span>Dec</span>
+            </div>
+          </motion.div>
+
+        </div>
+
+        {/* Right Column (Sentiment + Insights) */}
+        <div className="flex flex-col gap-6">
+
+          {/* Overall Sentiment */}
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.3 }}
+            className="rounded-3xl border border-white/10 bg-slate-900/40 p-6 backdrop-blur-xl"
+          >
+            <h2 className="text-lg font-bold text-white mb-1">Overall Sentiment</h2>
+            <p className="text-sm font-medium text-slate-400 mb-6">Meeting mood analysis</p>
+
+            <div className="flex items-center gap-6">
+              <div className="flex-1 space-y-3">
+                <div className="flex justify-between items-center text-sm">
+                  <div className="flex items-center gap-2"><div className="size-2 rounded-full bg-emerald-400" /> <span className="text-slate-300">Positive</span></div>
+                  <span className="font-bold">70%</span>
+                </div>
+                <div className="flex justify-between items-center text-sm">
+                  <div className="flex items-center gap-2"><div className="size-2 rounded-full bg-emerald-600" /> <span className="text-slate-300">Neutral</span></div>
+                  <span className="font-bold">20%</span>
+                </div>
+                <div className="flex justify-between items-center text-sm">
+                  <div className="flex items-center gap-2"><div className="size-2 rounded-full border border-emerald-800 bg-transparent" /> <span className="text-slate-300">Negative</span></div>
+                  <span className="font-bold">10%</span>
+                </div>
+              </div>
+              <div className="relative size-24 flex items-center justify-center">
+                {/* SVG Donut Chart Mock */}
+                <svg viewBox="0 0 100 100" className="size-full -rotate-90">
+                  <circle cx="50" cy="50" r="40" fill="transparent" stroke="#022c22" strokeWidth="20" /> {/* Negative */}
+                  <circle cx="50" cy="50" r="40" fill="transparent" stroke="#059669" strokeWidth="20" strokeDasharray="251.2" strokeDashoffset="175.8" /> {/* Neutral */}
+                  <circle cx="50" cy="50" r="40" fill="transparent" stroke="#34d399" strokeWidth="20" strokeDasharray="251.2" strokeDashoffset="75.3" /> {/* Positive */}
+                </svg>
+                {/* Glow behind chart */}
+                <div className="absolute inset-0 blur-xl bg-emerald-500/10 rounded-full scale-75 pointer-events-none" />
+              </div>
+            </div>
+          </motion.div>
+
+          {/* AI Insights Recommendations */}
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.4 }}
+            className="rounded-3xl border border-white/10 bg-slate-900/40 p-6 backdrop-blur-xl flex-1"
+          >
+            <h2 className="text-lg font-bold text-white mb-1">AI Insights</h2>
+            <p className="text-sm font-medium text-slate-400 mb-6">Smart Recommendations</p>
+
+            <div className="flex flex-col gap-4">
+              <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-4 transition-colors hover:bg-emerald-500/10 cursor-pointer">
+                <h4 className="font-bold text-emerald-400 text-sm flex items-center gap-2 mb-1">
+                  <TrendingUp className="size-4" /> Meeting Efficiency Up 23%
+                </h4>
+                <p className="text-xs text-slate-400 leading-relaxed">Your average meeting duration decreased while maintaining high engagement.</p>
+              </div>
+
+              <div className="rounded-2xl border border-white/5 bg-white/5 p-4 transition-colors hover:bg-white/10 cursor-pointer">
+                <h4 className="font-bold text-white text-sm flex items-center gap-2 mb-1">
+                  <MessageSquare className="size-4 text-emerald-500" /> 5 High-Priority Action Items
+                </h4>
+                <p className="text-xs text-slate-400 leading-relaxed">Detected outstanding tasks assigned to you from recent syncs.</p>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </div>
     </section>
   );
 };

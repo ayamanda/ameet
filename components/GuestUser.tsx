@@ -21,7 +21,7 @@ const GuestUser = ({ onJoin }: { onJoin: (username: string) => void }) => {
     }, 1000);
   };
 
-  const handleKeyPress = (e: React.KeyboardEvent) => {
+  const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter' && inputValue.trim().length > 0 && !isLoading) {
       handleJoin();
     }
@@ -91,7 +91,7 @@ const GuestUser = ({ onJoin }: { onJoin: (username: string) => void }) => {
                   placeholder="Enter your name"
                   value={inputValue}
                   onChange={(e) => setInputValue(e.target.value)}
-                  onKeyPress={handleKeyPress}
+                  onKeyDown={handleKeyPress}
                   className="w-full rounded-xl border border-slate-700/50 bg-slate-800/50 px-4 py-3 text-white backdrop-blur-sm transition-all duration-300 placeholder:text-slate-400 focus:border-blue-500/50 focus:outline-none focus:ring-2 focus:ring-blue-500/20 sm:px-6 sm:py-4"
                   disabled={isLoading}
                 />
@@ -135,7 +135,10 @@ const GuestUser = ({ onJoin }: { onJoin: (username: string) => void }) => {
             {/* Login Button */}
             <Button
               className="w-full rounded-xl border border-slate-700/50 bg-slate-800/50 px-6 py-3 text-base font-medium text-slate-300 transition-all duration-300 hover:scale-[1.02] hover:border-slate-600/50 hover:bg-slate-700/60 hover:text-white active:scale-95"
-              onClick={() => router.push('/login')}
+              onClick={() => {
+                const redirectUrl = `${window.location.pathname}${window.location.search}`;
+                router.push(`/sign-in?redirect_url=${encodeURIComponent(redirectUrl)}`);
+              }}
               disabled={isLoading}
             >
               <span className="flex items-center justify-center gap-2">

@@ -4,13 +4,11 @@ import { useUser } from '@clerk/nextjs';
 import { StreamCall, StreamTheme } from '@stream-io/video-react-sdk';
 import { useParams, useRouter } from 'next/navigation';
 import { Loader, VideoOff, Clock, ArrowRight } from 'lucide-react';
-import { NextSeo } from 'next-seo';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useGetCallById } from '@/hooks/useGetCallById';
 import MeetingSetup from '@/components/MeetingSetup';
 import MeetingRoom from '@/components/MeetingRoom';
-import Head from 'next/head';
 import LoadingScreen from '@/components/LoadingScreen';
 
 // Enhanced Error State Component matching landing page design
@@ -33,7 +31,7 @@ const ErrorState = ({
       <div className="absolute inset-0 bg-[url('/grid.svg')] bg-center opacity-20 [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))]" />
       <div className="absolute left-1/4 top-0 size-96 animate-pulse rounded-full bg-blue-500/5 blur-3xl" />
       <div className="absolute bottom-0 right-1/4 size-96 animate-pulse rounded-full bg-purple-500/5 blur-3xl delay-1000" />
-      <div className="bg-pink-500/3 absolute left-1/2 top-1/2 size-96 -translate-x-1/2 -translate-y-1/2 animate-pulse rounded-full blur-3xl delay-500" />
+      <div className="absolute left-1/2 top-1/2 size-96 -translate-x-1/2 -translate-y-1/2 animate-pulse rounded-full bg-pink-500/[0.03] blur-3xl delay-500" />
       
       {/* Header matching landing page */}
       <header className="relative z-10 p-4 sm:p-6">
@@ -117,7 +115,7 @@ const ErrorState = ({
             <div className="flex space-x-2">
               <div className="size-2 animate-pulse rounded-full bg-blue-400/60"></div>
               <div className="size-2 animate-pulse rounded-full bg-purple-400/60 delay-200"></div>
-              <div className="delay-400 size-2 animate-pulse rounded-full bg-pink-400/60"></div>
+              <div className="size-2 animate-pulse rounded-full bg-pink-400/60" style={{ animationDelay: '400ms' }} />
             </div>
           </div>
         </div>
@@ -183,7 +181,7 @@ const MeetingPage = () => {
               <div className="flex space-x-1">
                 <div className="size-2 animate-pulse rounded-full bg-blue-400/60"></div>
                 <div className="size-2 animate-pulse rounded-full bg-purple-400/60 delay-200"></div>
-                <div className="delay-400 size-2 animate-pulse rounded-full bg-pink-400/60"></div>
+                <div className="size-2 animate-pulse rounded-full bg-pink-400/60" style={{ animationDelay: '400ms' }} />
               </div>
             </div>
           </div>
@@ -205,45 +203,23 @@ const MeetingPage = () => {
         }}
         secondaryAction={{
           label: "Try Again",
-          onClick: () => window.location.reload()
+          onClick: () => router.refresh()
         }}
       />
     );
   }
 
-  const meetingMetadata = {
-    title: `Meeting ID: ${call.id} - Ameet Video Meeting`,
-    description: `Join the video meeting with ID "${call.id}" hosted on Ameet.`,
-    openGraph: {
-      title: `Meeting ID: ${call.id} - Ameet Video Meeting`,
-      description: `Join the video meeting with ID "${call.id}" hosted on Ameet.`,
-      url: `${process.env.NEXT_PUBLIC_BASE_URL}/meeting/${call.id}`,
-      site_name: 'Ameet',
-      images: [
-        {
-          url: `${process.env.NEXT_PUBLIC_BASE_URL}/icons/opengraph.png`,
-          width: 1200,
-          height: 630,
-          alt: 'Ameet Logo',
-        },
-      ],
-    },
-    twitter: {
-      handle: '@ameet',
-      site: '@ameet',
-      cardType: 'summary_large_image',
-    },
-  };
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || (typeof window !== 'undefined' ? window.location.origin : '');
 
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "VideoObject",
     "name": `Meeting ID: ${call.id} - Ameet Video Meeting`,
     "description": `Join the video meeting with ID "${call.id}" hosted on Ameet.`,
-    "thumbnailUrl": `${process.env.NEXT_PUBLIC_BASE_URL}/icons/opengraph.png`,
+    "thumbnailUrl": `${baseUrl}/icons/opengraph.png`,
     "duration": "PT1H",
-    "contentUrl": `${process.env.NEXT_PUBLIC_BASE_URL}/meeting/${call.id}`,
-    "embedUrl": `${process.env.NEXT_PUBLIC_BASE_URL}/meeting/${call.id}`,
+    "contentUrl": `${baseUrl}/meeting/${call.id}`,
+    "embedUrl": `${baseUrl}/meeting/${call.id}`,
   };
 
   const notAllowed = call.type === 'invited' && (!user || !call.state.members.find((m) => m.user.id === user.id));
@@ -290,13 +266,7 @@ const MeetingPage = () => {
 
   return (
     <>
-      <Head>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-        />
-      </Head>
-      <NextSeo {...meetingMetadata} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
       <StreamCall call={call}>
         <StreamTheme>
           {isSetupComplete ? (

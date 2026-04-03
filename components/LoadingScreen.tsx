@@ -66,7 +66,7 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({ userName }) => {
               <div className="flex space-x-2">
                 <div className="size-2 animate-pulse rounded-full bg-blue-400/60"></div>
                 <div className="size-2 animate-pulse rounded-full bg-purple-400/60 delay-200"></div>
-                <div className="delay-400 size-2 animate-pulse rounded-full bg-pink-400/60"></div>
+                <div className="size-2 animate-pulse rounded-full bg-pink-400/60" style={{ animationDelay: '400ms' }}></div>
               </div>
             </div>
           </div>

@@ -14,7 +14,7 @@ const Navbar = () => {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
 
   return (
-    <motion.nav 
+    <motion.nav
       initial={{ y: -100, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.6, ease: "easeOut" }}
@@ -22,7 +22,7 @@ const Navbar = () => {
     >
       {/* Enhanced background blur effect */}
       <div className="absolute inset-0 bg-gradient-to-b from-slate-950/95 via-slate-900/95 to-slate-950/95 backdrop-blur-xl max-sm:hidden" />
-      
+
       <div className="relative z-10 flex items-center justify-between">
         {/* Logo section with animation */}
         <motion.div
@@ -45,21 +45,21 @@ const Navbar = () => {
                   className="size-full drop-shadow-lg transition-transform duration-300 group-hover:scale-110"
                 />
                 {/* Subtle glow effect */}
-                <div className="absolute inset-0 rounded-xl bg-blue-500/20 opacity-0 blur-md transition-opacity duration-300 group-hover:opacity-100" />
+                <div className="absolute inset-0 rounded-xl bg-emerald-500/20 opacity-0 blur-md transition-opacity duration-300 group-hover:opacity-100" />
               </div>
             </motion.div>
-            
-            <motion.p 
-              className="bg-gradient-to-r from-white via-slate-200 to-white bg-clip-text text-2xl font-black text-transparent transition-all duration-300 group-hover:from-blue-100 group-hover:via-white group-hover:to-blue-100"
+
+            <motion.p
+              className="bg-gradient-to-r from-white via-slate-200 to-white bg-clip-text text-2xl font-black text-transparent transition-all duration-300 group-hover:from-emerald-100 group-hover:via-white group-hover:to-emerald-100"
               whileHover={{ letterSpacing: "0.05em" }}
             >
               Ameet
             </motion.p>
           </Link>
         </motion.div>
-        
+
         {/* Right section with user controls */}
-        <motion.div 
+        <motion.div
           className="relative z-10 flex items-center gap-4"
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
@@ -71,13 +71,13 @@ const Navbar = () => {
               whileTap={{ scale: 0.95 }}
               className="relative"
             >
-              <UserButton 
+              <UserButton
                 afterSignOutUrl="/sign-in"
                 showName={true}
                 appearance={{
                   baseTheme: dark,
                   elements: {
-                    avatarBox: "size-10 rounded-xl ring-2 ring-white/10 hover:ring-blue-500/50 transition-all duration-300",
+                    avatarBox: "size-10 rounded-xl ring-2 ring-white/10 hover:ring-emerald-500/50 transition-all duration-300",
                     userButtonBox: "flex items-center gap-2",
                     userButtonOuterIdentifier: "text-sm text-white/70 hidden sm:block",
                     userButtonPopoverCard: "bg-slate-900 border border-white/10 shadow-2xl rounded-xl",
@@ -85,19 +85,21 @@ const Navbar = () => {
                     userButtonPopoverActions: "border-t border-white/10",
                     userPreviewMainIdentifier: "text-white",
                     userPreviewSecondaryIdentifier: "text-white/70",
-                    userButtonPopoverActionButton__manageAccount: "text-blue-500 hover:text-blue-400",
+                    userButtonPopoverActionButton__manageAccount: "text-emerald-500 hover:text-emerald-400",
                     userButtonPopoverActionButton: "text-white hover:bg-white/10"
                   },
                   variables: {
-                    colorPrimary: "#3b82f6",
+                    colorPrimary: "#10b981",
                     colorText: "white",
                     colorTextSecondary: "rgba(255, 255, 255, 0.7)",
-                    colorBackground: "rgb(15, 23, 42)"
+                    colorBackground: "rgb(15, 23, 42)",
+                    colorInputBackground: "rgba(255, 255, 255, 0.05)",
+                    colorInputText: "white",
                   }
                 }}
               />
               {/* Subtle glow effect for user button */}
-              <div className="absolute inset-0 rounded-xl bg-blue-500/10 opacity-0 blur-lg transition-opacity duration-300 hover:opacity-100" />
+              <div className="absolute inset-0 rounded-xl bg-emerald-500/10 opacity-0 blur-lg transition-opacity duration-300 hover:opacity-100" />
             </motion.div>
 
             {/* Custom manage account button */}
@@ -112,12 +114,12 @@ const Navbar = () => {
           <MobileNav />
         </motion.div>
       </div>
-      
+
       {/* Bottom accent line */}
-      <div className="absolute bottom-0 left-0 h-px w-full bg-gradient-to-r from-transparent via-blue-500/30 to-transparent" />
+      <div className="absolute bottom-0 left-0 h-px w-full bg-gradient-to-r from-transparent via-emerald-500/30 to-transparent" />
 
       {/* User Profile Dialog */}
-      <UserProfileDialog 
+      <UserProfileDialog
         isOpen={isProfileOpen}
         onClose={() => setIsProfileOpen(false)}
       />

@@ -50,11 +50,11 @@ const OneToOneLayout: React.FC = () => {
     }
 
     return (
-      <Draggable bounds="parent" handle=".drag-handle" grid={[25, 25]}>
+      <Draggable bounds="parent" handle="[data-drag-handle='true']" grid={[25, 25]}>
         <div className="absolute bottom-[100px] right-4 z-10 h-36 w-64 overflow-hidden rounded-lg shadow-lg transition-all duration-300">
           <div className="group relative size-full">
             <MemoizedParticipantView participant={localParticipant} />
-            <div className="drag-handle absolute bottom-0 left-1/2 mb-2 flex h-12 w-44 -translate-x-1/2 cursor-move items-center justify-center rounded-lg bg-black text-sm text-white opacity-0 shadow-md transition-opacity duration-300 ease-in-out hover:shadow-xl group-hover:opacity-100">
+            <div data-drag-handle="true" className="absolute bottom-0 left-1/2 mb-2 flex h-12 w-44 -translate-x-1/2 cursor-move items-center justify-center rounded-lg bg-black text-sm text-white opacity-0 shadow-md transition-opacity duration-300 ease-in-out hover:shadow-xl group-hover:opacity-100">
               <Move size={16} className="mr-2" />
               <span>Drag to Move</span>
             </div>

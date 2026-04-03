@@ -1,28 +1,27 @@
 import { NextResponse } from 'next/server';
 import { StreamClient } from '@stream-io/node-sdk';
-import { headers } from 'next/headers';
+
+import {
+  buildCorsHeaders,
+  getAllowedOrigins,
+  getApiKeys,
+  isAllowedOrigin,
+} from '@/lib/api-auth';
 
 const STREAM_API_KEY = process.env.NEXT_PUBLIC_STREAM_API_KEY;
 const STREAM_API_SECRET = process.env.STREAM_SECRET_KEY;
 const IS_DEVELOPMENT = process.env.NODE_ENV === 'development';
-
-// Simple in-memory rate limiting
-const requestCounts = new Map<string, { count: number; timestamp: number }>();
 const MAX_REQUESTS_PER_MINUTE = 10;
+const NAME_REGEX = /^[a-zA-Z0-9 ._'-]{2,50}$/;
 
-function isRateLimited(identifier: string): boolean {
-  if (IS_DEVELOPMENT) return false;
-  
+const requestCounts = new Map<string, { count: number; timestamp: number }>();
+
+const isRateLimited = (identifier: string) => {
   const now = Date.now();
-  const windowMs = 60 * 1000; // 1 minute
-  
+  const windowMs = 60_000;
   const current = requestCounts.get(identifier);
-  if (!current) {
-    requestCounts.set(identifier, { count: 1, timestamp: now });
-    return false;
-  }
 
-  if (now - current.timestamp > windowMs) {
+  if (!current || now - current.timestamp > windowMs) {
     requestCounts.set(identifier, { count: 1, timestamp: now });
     return false;
   }
@@ -31,200 +30,202 @@ function isRateLimited(identifier: string): boolean {
     return true;
   }
 
-  current.count++;
+  current.count += 1;
   return false;
-}
+};
+
+const normalizeBaseUrl = (value?: string) => {
+  const url = value?.trim() || 'http://localhost:3000';
+  return url.endsWith('/') ? url.slice(0, -1) : url;
+};
+
+const sanitizeName = (input: unknown) => {
+  if (typeof input !== 'string') return null;
+
+  const name = input.trim();
+
+  if (!NAME_REGEX.test(name)) {
+    return null;
+  }
+
+  return name;
+};
+
+const toUserIdPart = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
 
 export async function POST(request: Request) {
+  const origin = request.headers.get('origin');
+  const apiKey = request.headers.get('x-api-key');
+  const allowedOrigins = getAllowedOrigins();
+  const apiKeys = getApiKeys();
+
+  if (!STREAM_API_KEY || !STREAM_API_SECRET) {
+    return NextResponse.json(
+      { error: 'Stream API configuration missing' },
+      { status: 500 },
+    );
+  }
+
+  if (!apiKeys.length) {
+    return NextResponse.json(
+      { error: 'API key configuration missing' },
+      { status: 500 },
+    );
+  }
+
+  if (!apiKey || !apiKeys.includes(apiKey)) {
+    return NextResponse.json(
+      { error: 'Invalid or missing API key' },
+      { status: 401, headers: buildCorsHeaders(origin || undefined) },
+    );
+  }
+
+  if (!isAllowedOrigin(origin, allowedOrigins)) {
+    return NextResponse.json(
+      { error: 'Unauthorized origin' },
+      { status: 403, headers: buildCorsHeaders(origin || undefined) },
+    );
+  }
+
+  if (!IS_DEVELOPMENT && origin && !allowedOrigins.length) {
+    return NextResponse.json(
+      { error: 'ALLOWED_ORIGINS is required in production' },
+      { status: 500 },
+    );
+  }
+
+  const ip = request.headers.get('x-forwarded-for') || 'unknown';
+  const rateLimitKey = `${apiKey}:${ip}`;
+
+  if (isRateLimited(rateLimitKey)) {
+    return NextResponse.json(
+      { error: 'Too many requests. Please try again later.' },
+      { status: 429, headers: buildCorsHeaders(origin || undefined) },
+    );
+  }
+
+  let body: unknown;
+
   try {
-    // Handle CORS
-    const origin = request.headers.get('origin');
-    const allowedOrigins = process.env.ALLOWED_ORIGINS?.split(',') || ['http://localhost:3000'];
-    
-    if (origin) {
-      if (!IS_DEVELOPMENT && !allowedOrigins.includes(origin)) {
-        return new NextResponse(null, {
-          status: 403,
-          statusText: 'Forbidden',
-        });
-      }
-    }
+    body = await request.json();
+  } catch {
+    return NextResponse.json(
+      { error: 'Invalid request body' },
+      { status: 400, headers: buildCorsHeaders(origin || undefined) },
+    );
+  }
 
-    // Check rate limiting
-    const headersList = headers();
-    const apiKey = headersList.get('x-api-key') || 'anonymous';
-    if (isRateLimited(apiKey)) {
-      return NextResponse.json(
-        { error: 'Too many requests. Please try again later.' },
-        { status: 429 }
-      );
-    }
+  const hostName = sanitizeName((body as { hostName?: unknown }).hostName);
+  const guestName = sanitizeName((body as { guestName?: unknown }).guestName);
 
-    // Validate Stream configuration
-    if (!STREAM_API_KEY || !STREAM_API_SECRET) {
-      return NextResponse.json(
-        { error: 'Stream API configuration missing' },
-        { status: 500 }
-      );
-    }
+  if (!hostName || !guestName) {
+    return NextResponse.json(
+      {
+        error:
+          'hostName and guestName are required and must be 2-50 chars (letters, numbers, space, . _ \" -).',
+      },
+      { status: 400, headers: buildCorsHeaders(origin || undefined) },
+    );
+  }
 
-    // Validate request body
-    let body;
-    try {
-      body = await request.json();
-    } catch (error) {
-      return NextResponse.json(
-        { error: 'Invalid request body' },
-        { status: 400 }
-      );
-    }
+  try {
+    const meetingId = crypto.randomUUID();
+    const uniqueSuffix = meetingId.slice(0, 8);
 
-    const { hostName, guestName } = body;
+    const hostId = `host-${toUserIdPart(hostName)}-${uniqueSuffix}`;
+    const guestId = `guest-${toUserIdPart(guestName)}-${uniqueSuffix}`;
 
-    if (!hostName?.trim() || !guestName?.trim()) {
-      return NextResponse.json(
-        { error: 'Host name and guest name are required' },
-        { status: 400 }
-      );
-    }
-
-    if (hostName.length > 50 || guestName.length > 50) {
-      return NextResponse.json(
-        { error: 'Names must be less than 50 characters' },
-        { status: 400 }
-      );
-    }
-
-    // Create a unique meeting ID
-    const meetingId = `${Date.now()}-${Math.random().toString(36).substring(7)}`;
-
-    // Initialize Stream client
     const streamClient = new StreamClient(STREAM_API_KEY, STREAM_API_SECRET);
 
-    // Generate user IDs and tokens
-    const hostId = `host-${hostName.toLowerCase().replace(/[^a-z0-9]/g, '-')}`;
-    const guestId = `guest-${guestName.toLowerCase().replace(/[^a-z0-9]/g, '-')}`;
-    
-    // Create or update users in Stream
-    await streamClient.upsertUsers({
-      users: {
-        [hostId]: {
-          id: hostId,
-          name: hostName.trim(),
-          role: 'user',
-          custom: {
-            type: 'host'
-          }
-        },
-        [guestId]: {
-          id: guestId,
-          name: guestName.trim(),
-          role: 'user',
-          custom: {
-            type: 'guest'
-          }
-        }
-      }
-    });
-    
-    const expirationTime = Math.floor(Date.now() / 1000) + 3600; // 1 hour
+    await streamClient.upsertUsers([
+      {
+        id: hostId,
+        name: hostName,
+        role: 'user',
+        custom: { type: 'host' },
+      },
+      {
+        id: guestId,
+        name: guestName,
+        role: 'user',
+        custom: { type: 'guest' },
+      },
+    ]);
+
+    const expirationTime = Math.floor(Date.now() / 1000) + 3600;
     const issuedAt = Math.floor(Date.now() / 1000) - 60;
-    
-    // Create tokens for both host and guest
+
     const hostToken = streamClient.createToken(hostId, expirationTime, issuedAt);
     const guestToken = streamClient.createToken(guestId, expirationTime, issuedAt);
 
-    // Create a call using the Stream client
-    const callType = 'default';
-    const call = await streamClient.video.call(callType, meetingId);
-    
+    const call = streamClient.video.call('default', meetingId);
+
     await call.getOrCreate({
       data: {
         created_by_id: hostId,
-        members: [
-          { user_id: hostId },
-          { user_id: guestId }
-        ],
-                  custom: { 
-            hostName: hostName.trim(),
-            guestName: guestName.trim(),
-            type: 'one-to-one',
-            createdAt: new Date().toISOString(),
-            isFromApi: true
-        }
-      }
+        members: [{ user_id: hostId }, { user_id: guestId }],
+        custom: {
+          hostName,
+          guestName,
+          type: 'one-to-one',
+          createdAt: new Date().toISOString(),
+          isFromApi: true,
+        },
+      },
     });
 
-    // Generate meeting URL
-    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || origin || 'http://localhost:3000';
+    const baseUrl = normalizeBaseUrl(process.env.NEXT_PUBLIC_BASE_URL || origin || undefined);
     const meetingUrl = `${baseUrl}/meeting/${meetingId}`;
 
-    // Return response with CORS headers if needed
-    const response = NextResponse.json({
-      meetingId,
-      meetingUrl,
-      hostToken,
-      guestToken,
-      hostId,
-      guestId,
-      hostName: hostName.trim(),
-      guestName: guestName.trim()
-    });
-
-    if (origin) {
-      response.headers.set('Access-Control-Allow-Origin', origin);
-      response.headers.set('Access-Control-Allow-Methods', 'POST');
-      response.headers.set('Access-Control-Allow-Headers', 'Content-Type, x-api-key');
-    }
-
-    return response;
+    return NextResponse.json(
+      {
+        meetingId,
+        meetingUrl,
+        participants: {
+          host: { id: hostId, name: hostName, token: hostToken },
+          guest: { id: guestId, name: guestName, token: guestToken },
+        },
+      },
+      {
+        status: 200,
+        headers: buildCorsHeaders(origin || undefined),
+      },
+    );
   } catch (error) {
     console.error('Error creating meeting:', error);
-    
-    // Handle specific error types
-    if (error instanceof Error) {
-      if (error.message.includes('token')) {
-        return NextResponse.json(
-          { error: 'Authentication failed' },
-          { status: 401 }
-        );
-      }
-      if (error.message.includes('permission')) {
-        return NextResponse.json(
-          { error: 'Permission denied' },
-          { status: 403 }
-        );
-      }
-      // Return the actual error message for better debugging
-      return NextResponse.json(
-        { error: error.message },
-        { status: 500 }
-      );
-    }
 
     return NextResponse.json(
-      { error: 'Failed to create meeting. Please try again later.' },
-      { status: 500 }
+      {
+        error: IS_DEVELOPMENT && error instanceof Error
+          ? error.message
+          : 'Failed to create meeting. Please try again later.',
+      },
+      {
+        status: 500,
+        headers: buildCorsHeaders(origin || undefined),
+      },
     );
   }
 }
 
-// Handle CORS preflight requests
 export async function OPTIONS(request: Request) {
   const origin = request.headers.get('origin');
-  
-  if (origin) {
-    const response = new NextResponse(null, {
-      status: 204,
-    });
-    
-    response.headers.set('Access-Control-Allow-Origin', origin);
-    response.headers.set('Access-Control-Allow-Methods', 'POST');
-    response.headers.set('Access-Control-Allow-Headers', 'Content-Type, x-api-key');
-    response.headers.set('Access-Control-Max-Age', '86400');
-    
-    return response;
+  const allowedOrigins = getAllowedOrigins();
+
+  if (!isAllowedOrigin(origin, allowedOrigins)) {
+    return NextResponse.json(
+      { error: 'Unauthorized origin' },
+      { status: 403, headers: buildCorsHeaders(origin || undefined) },
+    );
   }
-  
-  return new NextResponse(null, { status: 204 });
-} 
+
+  return new NextResponse(null, {
+    status: 204,
+    headers: buildCorsHeaders(origin || undefined),
+  });
+}

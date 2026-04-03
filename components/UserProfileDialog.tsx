@@ -1,5 +1,5 @@
 import { UserProfile } from "@clerk/nextjs";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
 interface UserProfileDialogProps {
   isOpen: boolean;
@@ -10,6 +10,7 @@ const UserProfileDialog = ({ isOpen, onClose }: UserProfileDialogProps) => {
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto border-white/10 bg-slate-900/80 p-0 backdrop-blur-xl">
+        <DialogTitle className="sr-only">Manage Account</DialogTitle>
         <UserProfile 
           routing="hash"
           appearance={{

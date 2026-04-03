@@ -8,7 +8,6 @@ const STREAM_API_SECRET = process.env.STREAM_SECRET_KEY;
 
 export const tokenProvider = async (guestId?: string) => {
   let userId;
-  let userType = 'user';
 
   const user = await currentUser();
 
@@ -18,7 +17,6 @@ export const tokenProvider = async (guestId?: string) => {
   } else if (guestId) {
     // Use provided guest ID and set type as guest
     userId = guestId;
-    userType = 'guest';
   } else {
     throw new Error('No user ID available for token generation');
   }

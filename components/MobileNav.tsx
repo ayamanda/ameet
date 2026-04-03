@@ -25,12 +25,12 @@ const MobileNav = () => {
             <Menu className="size-5 text-white/70 transition-colors duration-300 hover:text-white" />
           </motion.button>
         </SheetTrigger>
-        
+
         <SheetContent side="left" className="w-80 border-none p-0">
           {/* Enhanced background blur effect */}
           <div className="absolute inset-0 bg-gradient-to-br from-slate-950/95 via-slate-900/95 to-slate-950/95 backdrop-blur-xl" />
-          
-          <motion.div 
+
+          <motion.div
             initial={{ x: -20, opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
             transition={{ delay: 0.2, duration: 0.4 }}
@@ -51,11 +51,11 @@ const MobileNav = () => {
                     className="size-full drop-shadow-lg transition-transform duration-300 group-hover:scale-110"
                   />
                   {/* Subtle glow effect */}
-                  <div className="absolute inset-0 rounded-xl bg-blue-500/20 opacity-0 blur-md transition-opacity duration-300 group-hover:opacity-100" />
+                  <div className="absolute inset-0 rounded-xl bg-emerald-500/20 opacity-0 blur-md transition-opacity duration-300 group-hover:opacity-100" />
                 </div>
               </motion.div>
-              <motion.p 
-                className="bg-gradient-to-r from-white via-slate-200 to-white bg-clip-text text-2xl font-black text-transparent transition-all duration-300 group-hover:from-blue-100 group-hover:via-white group-hover:to-blue-100"
+              <motion.p
+                className="bg-gradient-to-r from-white via-slate-200 to-white bg-clip-text text-2xl font-black text-transparent transition-all duration-300 group-hover:from-emerald-100 group-hover:via-white group-hover:to-emerald-100"
                 whileHover={{ letterSpacing: "0.05em" }}
               >
                 Ameet
@@ -65,14 +65,14 @@ const MobileNav = () => {
 
           <div className="relative flex h-[calc(100vh-100px)] flex-col justify-between overflow-y-auto pb-6">
             <SheetClose asChild>
-              <motion.section 
+              <motion.section
                 className="flex flex-col gap-2 p-6"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3, duration: 0.4 }}
               >
                 {sidebarLinks.map((item) => {
-                  const isActive = pathname === item.route || 
+                  const isActive = pathname === item.route ||
                     (item.route !== '/dashboard' && pathname.startsWith(`${item.route}/`));
 
                   return (
@@ -86,7 +86,7 @@ const MobileNav = () => {
                           className={cn(
                             'group flex items-center gap-4 rounded-xl p-3 transition-all duration-300',
                             {
-                              'bg-blue-500/10 shadow-lg': isActive,
+                              'bg-emerald-500/10 shadow-lg shadow-emerald-500/5': isActive,
                               'hover:bg-white/5': !isActive,
                             }
                           )}
@@ -94,8 +94,8 @@ const MobileNav = () => {
                           <div className={cn(
                             'relative flex size-10 items-center justify-center rounded-xl border transition-all duration-300',
                             {
-                              'border-white/20 bg-gradient-to-br from-blue-500/20 to-blue-600/20 backdrop-blur-sm': isActive,
-                              'border-white/10 bg-gradient-to-br from-slate-800 to-slate-900/80 backdrop-blur-sm group-hover:border-white/20': !isActive,
+                              'border-white/20 bg-gradient-to-br from-emerald-500/20 to-emerald-600/20 backdrop-blur-md': isActive,
+                              'border-white/10 bg-gradient-to-br from-slate-800 to-slate-900/80 backdrop-blur-md group-hover:border-white/20': !isActive,
                             }
                           )}>
                             <Image
@@ -115,12 +115,12 @@ const MobileNav = () => {
                             <div className={cn(
                               'absolute inset-0 rounded-xl transition-opacity duration-300',
                               {
-                                'bg-blue-500/20 blur-md opacity-100': isActive,
+                                'bg-emerald-500/20 blur-md opacity-100': isActive,
                                 'bg-white/10 blur-md opacity-0 group-hover:opacity-100': !isActive,
                               }
                             )} />
                           </div>
-                          
+
                           <p className={cn(
                             'text-sm font-medium transition-all duration-300',
                             {
@@ -147,7 +147,7 @@ const MobileNav = () => {
           </div>
 
           {/* Bottom accent line */}
-          <div className="absolute bottom-0 left-0 h-px w-full bg-gradient-to-r from-transparent via-blue-500/30 to-transparent" />
+          <div className="absolute bottom-0 left-0 h-px w-full bg-gradient-to-r from-transparent via-emerald-500/30 to-transparent" />
         </SheetContent>
       </Sheet>
     </section>

@@ -43,7 +43,7 @@ const Sidebar = () => {
                 className={cn(
                   'group flex items-center gap-4 rounded-xl p-3 transition-all duration-300',
                   {
-                    'bg-blue-500/10 shadow-lg': isActive,
+                    'bg-emerald-500/10 shadow-lg shadow-emerald-500/5': isActive,
                     'hover:bg-white/5': !isActive,
                   }
                 )}
@@ -51,8 +51,8 @@ const Sidebar = () => {
                 <div className={cn(
                   'relative flex size-10 items-center justify-center rounded-xl border transition-all duration-300',
                   {
-                    'border-white/20 bg-gradient-to-br from-blue-500/20 to-blue-600/20 backdrop-blur-sm': isActive,
-                    'border-white/10 bg-gradient-to-br from-slate-800 to-slate-900/80 backdrop-blur-sm group-hover:border-white/20': !isActive,
+                    'border-white/20 bg-gradient-to-br from-emerald-500/20 to-emerald-600/20 backdrop-blur-md': isActive,
+                    'border-white/10 bg-gradient-to-br from-slate-800 to-slate-900/80 backdrop-blur-md group-hover:border-white/20': !isActive,
                   }
                 )}>
                   <Image
@@ -72,7 +72,7 @@ const Sidebar = () => {
                   <div className={cn(
                     'absolute inset-0 rounded-xl transition-opacity duration-300',
                     {
-                      'bg-blue-500/20 blur-md opacity-100': isActive,
+                      'bg-emerald-500/20 blur-md opacity-100': isActive,
                       'bg-white/10 blur-md opacity-0 group-hover:opacity-100': !isActive,
                     }
                   )} />
@@ -108,7 +108,7 @@ const Sidebar = () => {
       </div>
 
       {/* Right accent line */}
-      <div className="absolute right-0 top-0 h-full w-px bg-gradient-to-b from-transparent via-blue-500/30 to-transparent" />
+      <div className="absolute right-0 top-0 h-full w-px bg-gradient-to-b from-transparent via-emerald-500/30 to-transparent" />
     </motion.section>
   );
 };

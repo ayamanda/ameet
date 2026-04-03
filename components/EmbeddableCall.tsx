@@ -12,6 +12,15 @@ interface EmbeddableCallProps {
   onError?: (error: string) => void;
 }
 
+type CreateMeetingResponse = {
+  meetingId: string;
+  meetingUrl: string;
+  participants: {
+    host: { id: string; name: string; token: string };
+    guest: { id: string; name: string; token: string };
+  };
+};
+
 const EmbeddableCall: React.FC<EmbeddableCallProps> = ({
   hostName,
   apiKey,
@@ -62,22 +71,25 @@ const EmbeddableCall: React.FC<EmbeddableCallProps> = ({
         }),
       });
 
-      let data;
+      let data: CreateMeetingResponse;
       try {
         data = await response.json();
-      } catch (error) {
+      } catch {
         throw new Error('Failed to parse server response. Please try again.');
       }
       
       if (!response.ok) {
-        throw new Error(data.error || 'Failed to create meeting');
+        throw new Error((data as unknown as { error?: string }).error || 'Failed to create meeting');
+      }
+
+      if (!data?.meetingUrl || !data?.participants?.guest?.token) {
+        throw new Error('Invalid server response shape');
       }
 
       if (onCallStarted) {
-        onCallStarted(data.meetingUrl, data.token);
+        onCallStarted(data.meetingUrl, data.participants.guest.token);
       } else {
-        // Store token in sessionStorage before opening the window
-        sessionStorage.setItem('stream_call_token', data.token);
+        sessionStorage.setItem('stream_call_token', data.participants.guest.token);
         window.open(data.meetingUrl, '_blank');
       }
     } catch (error) {
