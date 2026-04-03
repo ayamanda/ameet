@@ -14,6 +14,7 @@ import {
 } from '@stream-io/video-react-sdk';
 import Image from 'next/image';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import SettingsDialog from '../SettingsDialog';
 import EndCallButton from '../EndCallButton';
 import OneToOneLayout from '../OneToOneLayout';
@@ -27,7 +28,6 @@ import {
 } from '../ui/drawer';
 import { useEffect, useState } from 'react';
 import { toast } from '../ui/use-toast';
-import { ChatPanel } from './shared/ChatPanel';
 
 interface MobileMeetingRoomProps {
   layout: CallLayoutType;
@@ -40,6 +40,14 @@ interface MobileMeetingRoomProps {
   openWhatsApp: () => void;
   openEmail: () => void;
 }
+
+const ChatPanel = dynamic(
+  () => import('./shared/ChatPanel').then((module) => module.ChatPanel),
+  {
+    ssr: false,
+    loading: () => <div className="flex h-full items-center justify-center text-sm text-slate-400">Loading chat...</div>,
+  },
+);
 
 const CallLayout = ({ layout }: { layout: CallLayoutType }) => {
   const { useRemoteParticipants } = useCallStateHooks();
@@ -342,7 +350,7 @@ export const MobileMeetingRoom = ({
                     onClick={openWhatsApp}
                     className="flex size-9 items-center justify-center rounded-lg bg-slate-700/30 transition-colors hover:bg-slate-700/50"
                   >
-                    <img src="/icons/whatsapp.svg" alt="WhatsApp" className="size-4" />
+                    <Image src="/icons/whatsapp.svg" alt="WhatsApp" width={16} height={16} />
                   </button>
                   
                   {/* Email Share */}

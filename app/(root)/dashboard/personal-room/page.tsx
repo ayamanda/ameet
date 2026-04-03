@@ -53,12 +53,13 @@ const PersonalRoom = () => {
     router.push(`/meeting/${meetingId}?personal=true`);
   };
 
-  const meetingLink = `${process.env.NEXT_PUBLIC_BASE_URL}/meeting/${meetingId}?personal=true`;
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || window.location.origin;
+  const meetingLink = `${baseUrl}/meeting/${meetingId}?personal=true`;
 
   return (
     <section className="flex size-full flex-col gap-10 text-white">
       <div className="flex flex-col gap-4">
-        <h1 className="bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-2xl font-bold text-transparent sm:text-3xl">
+        <h1 className="text-2xl font-bold text-white sm:text-3xl">
           Personal Meeting Room
         </h1>
         <p className="text-sm text-slate-400 sm:text-base">
@@ -66,21 +67,21 @@ const PersonalRoom = () => {
         </p>
       </div>
 
-      <div className="flex w-full flex-col gap-8 rounded-2xl border border-slate-700/40 bg-slate-900/60 p-6 shadow-xl backdrop-blur-md xl:max-w-[900px]">
+      <div className="flex w-full flex-col gap-8 rounded-2xl border border-white/10 bg-slate-900/40 p-6 shadow-xl backdrop-blur-xl xl:max-w-[900px]">
         <Table title="Topic" description={`${user?.username}'s Meeting Room`} />
         <Table title="Meeting ID" description={meetingId!} />
         <Table title="Invite Link" description={meetingLink} />
       </div>
 
       <div className="flex flex-col gap-4 sm:flex-row">
-        <Button 
-          className="bg-gradient-to-r from-blue-500 to-purple-500 text-white transition-all duration-300 hover:scale-105 hover:from-blue-600 hover:to-purple-600 active:scale-95"
+        <Button
+          className="rounded-xl border border-emerald-500/20 bg-emerald-500 px-6 py-6 font-semibold text-white shadow-lg transition-all duration-200 hover:bg-emerald-600 hover:shadow-emerald-500/25 active:scale-95"
           onClick={startRoom}
         >
           Start Meeting
         </Button>
         <Button
-          className="bg-slate-800 text-white transition-all duration-300 hover:scale-105 hover:bg-slate-700 active:scale-95"
+          className="rounded-xl border border-white/10 bg-slate-800/80 px-6 py-6 font-semibold text-white shadow-lg backdrop-blur-md transition-all duration-200 hover:border-white/20 hover:bg-slate-700/80 active:scale-95"
           onClick={() => {
             navigator.clipboard.writeText(meetingLink);
             toast({

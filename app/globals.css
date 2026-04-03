@@ -2,9 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Import Stream Chat styles */
-@import "stream-chat-react/dist/css/v2/index.css";
-
 * {
   margin: 0;
   padding: 0;
@@ -138,7 +135,7 @@
 
 .str-chat__textarea:focus {
   outline: none !important;
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5) !important;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.5) !important;
 }
 
 .str-chat__textarea::placeholder {
@@ -159,8 +156,8 @@
 }
 
 .str-chat__message--me .str-chat__message-text-inner {
-  background: rgba(59, 130, 246, 0.1) !important;
-  border-color: rgba(59, 130, 246, 0.2) !important;
+  background: rgba(16, 185, 129, 0.1) !important;
+  border-color: rgba(16, 185, 129, 0.2) !important;
 }
 
 .str-chat__message-data {
@@ -339,8 +336,8 @@
 }
 
 .str-chat__message--me .str-chat__message-text-inner {
-  background: rgba(59, 130, 246, 0.2) !important;
-  border: 1px solid rgba(59, 130, 246, 0.3) !important;
+  background: rgba(16, 185, 129, 0.2) !important;
+  border: 1px solid rgba(16, 185, 129, 0.3) !important;
 }
 
 .str-chat__message-sender-name {
@@ -402,8 +399,8 @@
 }
 
 .str-chat__textarea:focus {
-  border-color: rgba(59, 130, 246, 0.5) !important;
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2) !important;
+  border-color: rgba(16, 185, 129, 0.5) !important;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2) !important;
   outline: none !important;
 }
 
@@ -426,13 +423,13 @@
   height: 2.5rem !important;
   padding: 0 !important;
   margin-left: 0.5rem !important;
-  background: rgb(37, 99, 235) !important;
+  background: rgb(5, 150, 105) !important;
   border-radius: 0.5rem !important;
   transition: all 0.2s !important;
 }
 
 .str-chat__send-button:hover {
-  background: rgb(29, 78, 216) !important;
+  background: rgb(4, 120, 87) !important;
 }
 
 .str-chat__send-button:disabled {

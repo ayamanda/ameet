@@ -1,10 +1,11 @@
 import { ReactNode } from 'react';
+import StreamProvider from '@/providers/StreamProvider';
 
 const RootLayout = ({ children }: Readonly<{ children: ReactNode }>) => {
   return (
-    <main>
-      {children}
-    </main>
+    <StreamProvider>
+      <main>{children}</main>
+    </StreamProvider>
   );
 };
 

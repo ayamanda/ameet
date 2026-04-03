@@ -1,33 +1,29 @@
-import { headers } from 'next/headers';
-import { NextResponse } from 'next/server';
+const parseCsvEnv = (value?: string): string[] =>
+  value
+    ?.split(',')
+    .map((item) => item.trim())
+    .filter(Boolean) ?? [];
 
-const ALLOWED_ORIGINS = process.env.ALLOWED_ORIGINS?.split(',') || [];
-const API_KEYS = process.env.EXTERNAL_API_KEYS?.split(',') || [];
+export const getAllowedOrigins = () => parseCsvEnv(process.env.ALLOWED_ORIGINS);
 
-export function validateApiRequest() {
-  const headersList = headers();
-  const origin = headersList.get('origin');
-  const apiKey = headersList.get('x-api-key');
+export const getApiKeys = () => parseCsvEnv(process.env.EXTERNAL_API_KEYS);
 
-  // Check API key
-  if (!apiKey || !API_KEYS.includes(apiKey)) {
-    return new NextResponse(
-      JSON.stringify({ error: 'Invalid or missing API key' }),
-      { status: 401 }
-    );
+export const buildCorsHeaders = (origin?: string) => {
+  const headers: HeadersInit = {
+    'Access-Control-Allow-Methods': 'POST,OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, x-api-key',
+    'Access-Control-Max-Age': '86400',
+  };
+
+  if (origin) {
+    headers['Access-Control-Allow-Origin'] = origin;
+    headers.Vary = 'Origin';
   }
 
-  // Check origin if it exists (browser requests)
-  if (origin && !ALLOWED_ORIGINS.includes(origin)) {
-    return new NextResponse(
-      JSON.stringify({ error: 'Unauthorized origin' }),
-      { status: 403 }
-    );
-  }
+  return headers;
+};
 
-  return null;
-}
-
-export function generateApiKey(): string {
-  return `ameet_${Date.now()}_${Math.random().toString(36).substring(2)}`;
-} 
+export const isAllowedOrigin = (origin: string | null, allowedOrigins: string[]) => {
+  if (!origin) return true;
+  return allowedOrigins.includes(origin);
+};

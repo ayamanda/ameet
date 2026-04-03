@@ -24,7 +24,7 @@ export function MobileChatDrawer({ isOpen, onClose, className }: MobileChatDrawe
         <div className="mx-auto mt-2 h-1.5 w-12 rounded-full bg-slate-600/60" />
         
         {/* Enhanced Header */}
-        <div className="flex items-center justify-between border-b border-slate-700/40 bg-slate-800/30 px-4 py-4 backdrop-blur-sm">
+        <div className="flex items-center justify-between border-b border-slate-700/40 bg-slate-800/30 p-4 backdrop-blur-sm">
           <div className="flex items-center gap-3">
             <div className="rounded-lg bg-blue-500/20 p-2.5">
               <MessageSquare size={20} className="text-blue-400" />
@@ -56,7 +56,7 @@ export function MobileChatDrawer({ isOpen, onClose, className }: MobileChatDrawe
         </div>
         
         {/* Bottom Safe Area for iOS */}
-        <div className="h-safe-area-inset-bottom bg-slate-900/50" />
+        <div className="h-[env(safe-area-inset-bottom)] bg-slate-900/50" />
       </DrawerContent>
     </Drawer>
   );

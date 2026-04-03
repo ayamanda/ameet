@@ -25,12 +25,12 @@ import {
 import QRCode from 'react-qr-code';
 import Image from 'next/image';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import SettingsDialog from '../SettingsDialog';
 import EndCallButton from '../EndCallButton';
 import OneToOneLayout from '../OneToOneLayout';
 import { cn } from '@/lib/utils';
 import { useEffect, useState } from 'react';
-import { ChatPanel } from './shared/ChatPanel';
 
 interface DesktopMeetingRoomProps {
   layout: CallLayoutType;
@@ -43,6 +43,14 @@ interface DesktopMeetingRoomProps {
   openWhatsApp: () => void;
   openEmail: () => void;
 }
+
+const ChatPanel = dynamic(
+  () => import('./shared/ChatPanel').then((module) => module.ChatPanel),
+  {
+    ssr: false,
+    loading: () => <div className="flex h-full items-center justify-center text-sm text-slate-400">Loading chat...</div>,
+  },
+);
 
 const CallLayout = ({ layout }: { layout: CallLayoutType }) => {
   const { useRemoteParticipants } = useCallStateHooks();
@@ -247,7 +255,7 @@ export const DesktopMeetingRoom = ({
                   className="rounded-lg p-3 focus:bg-slate-800/50"
                 >
                   <div className="flex items-center gap-3">
-                    <img src="/icons/whatsapp.svg" alt="WhatsApp" className="size-4" />
+                    <Image src="/icons/whatsapp.svg" alt="WhatsApp" width={16} height={16} />
                     <span>Share on WhatsApp</span>
                   </div>
                 </DropdownMenuItem>

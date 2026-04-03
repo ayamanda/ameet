@@ -91,6 +91,8 @@ NEXT_PUBLIC_CLERK_SIGN_UP_URL=/sign-up
 
 NEXT_PUBLIC_STREAM_API_KEY=
 STREAM_SECRET_KEY=
+ALLOWED_ORIGINS=http://localhost:3000
+EXTERNAL_API_KEYS=replace-with-your-generated-api-key
 ```
 
 Replace the placeholder values with your actual Clerk & getstream credentials. You can obtain these credentials by signing up on the [Clerk website](https://clerk.com/) and [getstream website](https://getstream.io/)

@@ -1,4 +1,3 @@
-/* eslint-disable camelcase */
 'use client';
 
 import { useState } from 'react';
@@ -18,6 +17,27 @@ const initialValues = {
   dateTime: new Date(),
   description: '',
   link: '',
+};
+
+const resolveMeetingPath = (input: string): string | null => {
+  const trimmed = input.trim();
+
+  if (!trimmed) return null;
+
+  if (/^[a-zA-Z0-9_-]+$/.test(trimmed)) {
+    return `/meeting/${encodeURIComponent(trimmed)}`;
+  }
+
+  try {
+    const parsed = new URL(trimmed, window.location.origin);
+    const match = parsed.pathname.match(/^\/meeting\/([^/?#]+)/);
+
+    if (!match) return null;
+
+    return `/meeting/${encodeURIComponent(decodeURIComponent(match[1]))}${parsed.search}`;
+  } catch {
+    return null;
+  }
 };
 
 const MeetingTypeList = () => {
@@ -67,7 +87,8 @@ const MeetingTypeList = () => {
 
   if (!client || !user) return <Loader />;
 
-  const meetingLink = `${process.env.NEXT_PUBLIC_BASE_URL}/meeting/${callDetail?.id}`;
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || window.location.origin;
+  const meetingLink = `${baseUrl}/meeting/${callDetail?.id}`;
 
   return (
     <section className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
@@ -76,27 +97,27 @@ const MeetingTypeList = () => {
         title="New Meeting"
         description="Start an instant meeting"
         handleClick={() => setMeetingState('isInstantMeeting')}
-        className="group bg-gradient-to-br from-blue-950/50 via-blue-900/30 to-blue-950/50 hover:from-blue-900/50 hover:via-blue-800/30 hover:to-blue-900/50"
+        className="group hover:border-emerald-500/30 transition-colors"
       />
       <HomeCard
         img="/icons/join-meeting.svg"
         title="Join Meeting"
         description="via invitation link"
-        className="group bg-gradient-to-br from-emerald-950/50 via-emerald-900/30 to-emerald-950/50 hover:from-emerald-900/50 hover:via-emerald-800/30 hover:to-emerald-900/50"
+        className="group hover:border-blue-500/30 transition-colors"
         handleClick={() => setMeetingState('isJoiningMeeting')}
       />
       <HomeCard
         img="/icons/schedule.svg"
         title="Schedule Meeting"
         description="Plan your meeting"
-        className="group bg-gradient-to-br from-purple-950/50 via-purple-900/30 to-purple-950/50 hover:from-purple-900/50 hover:via-purple-800/30 hover:to-purple-900/50"
+        className="group hover:border-purple-500/30 transition-colors"
         handleClick={() => setMeetingState('isScheduleMeeting')}
       />
       <HomeCard
         img="/icons/recordings.svg"
         title="View Recordings"
         description="Meeting Recordings"
-        className="group bg-gradient-to-br from-amber-950/50 via-amber-900/30 to-amber-950/50 hover:from-amber-900/50 hover:via-amber-800/30 hover:to-amber-900/50"
+        className="group hover:border-amber-500/30 transition-colors"
         handleClick={() => router.push('/dashboard/recordings')}
       />
 
@@ -108,29 +129,32 @@ const MeetingTypeList = () => {
           handleClick={createMeeting}
         >
           <div className="flex flex-col gap-2.5">
-            <label className="text-base font-normal leading-[22.4px] text-sky-2">
+            <label className="text-base font-normal leading-[22.4px] text-slate-300">
               Add a description
             </label>
             <Textarea
-              className="border-none bg-dark-3 focus-visible:ring-0 focus-visible:ring-offset-0"
+              className="border border-white/10 bg-slate-900/50 focus-visible:ring-emerald-500/50 focus-visible:ring-offset-0 text-white placeholder:text-slate-500"
+              placeholder="e.g. Sync meeting..."
               onChange={(e) =>
                 setValues({ ...values, description: e.target.value })
               }
             />
           </div>
           <div className="flex w-full flex-col gap-2.5">
-            <label className="text-base font-normal leading-[22.4px] text-sky-2">
+            <label className="text-base font-normal leading-[22.4px] text-slate-300">
               Select Date and Time
             </label>
             <ReactDatePicker
               selected={values.dateTime}
-              onChange={(date) => setValues({ ...values, dateTime: date! })}
+              onChange={(date: Date | null) =>
+                setValues({ ...values, dateTime: date ?? new Date() })
+              }
               showTimeSelect
               timeFormat="HH:mm"
               timeIntervals={15}
               timeCaption="time"
               dateFormat="MMMM d, yyyy h:mm aa"
-              className="w-full rounded bg-dark-3 p-2 focus:outline-none"
+              className="w-full rounded border border-white/10 bg-slate-900/50 p-3 outline-none focus:ring-2 focus:ring-emerald-500/50 focus:ring-offset-0 text-white"
             />
           </div>
         </MeetingModal>
@@ -156,12 +180,21 @@ const MeetingTypeList = () => {
         title="Type the link here"
         className="text-center"
         buttonText="Join Meeting"
-        handleClick={() => router.push(values.link)}
+        handleClick={() => {
+          const meetingPath = resolveMeetingPath(values.link);
+
+          if (!meetingPath) {
+            toast({ title: 'Enter a valid meeting link or ID' });
+            return;
+          }
+
+          router.push(meetingPath);
+        }}
       >
         <Input
           placeholder="Meeting link"
           onChange={(e) => setValues({ ...values, link: e.target.value })}
-          className="border-none bg-dark-3 focus-visible:ring-0 focus-visible:ring-offset-0"
+          className="border border-white/10 bg-slate-900/50 focus-visible:ring-emerald-500/50 focus-visible:ring-offset-0 text-white placeholder:text-slate-500 p-3"
         />
       </MeetingModal>
 

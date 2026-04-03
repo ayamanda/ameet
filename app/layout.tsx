@@ -9,7 +9,6 @@ import "stream-chat-react/dist/css/v2/index.css";
 import "react-datepicker/dist/react-datepicker.css";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
-import StreamProvider from "@/providers/StreamProvider";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -17,7 +16,7 @@ export const metadata: Metadata = {
   title: "Ameet",
   description: "Video calling App",
   icons: {
-    icon: `${process.env.NEXT_PUBLIC_BASE_URL}/icons/logo.svg`,
+    icon: "/icons/logo.svg",
   },
 };
 
@@ -34,20 +33,18 @@ export default function RootLayout({
           },
           variables: {
             colorText: "#fff",
-            colorPrimary: "#0E78F9",
-            colorBackground: "#1C1F2E",
-            colorInputBackground: "#252A41",
+            colorPrimary: "#10b981",
+            colorBackground: "#020617",
+            colorInputBackground: "#0f172a",
             colorInputText: "#fff",
-            colorTextSecondary: "#fff",
+            colorTextSecondary: "#94a3b8",
           },
         }}
       >
-        <body className={`${inter.className} bg-dark-2`}>
-          <StreamProvider>
-            {children}
-            <Toaster />
-            <Analytics />
-          </StreamProvider>
+        <body className={`${inter.className} bg-slate-950`}>
+          {children}
+          <Toaster />
+          <Analytics />
         </body>
       </ClerkProvider>
     </html>

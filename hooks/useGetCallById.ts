@@ -1,19 +1,25 @@
 import { useEffect, useState } from 'react';
 import { Call, useStreamVideoClient } from '@stream-io/video-react-sdk';
 
-export const useGetCallById = (id: string | string[]) => {
+export const useGetCallById = (id?: string | string[]) => {
   const [call, setCall] = useState<Call>();
   const [isCallLoading, setIsCallLoading] = useState(true);
 
   const client = useStreamVideoClient();
+  const callId = Array.isArray(id) ? id[0] : id;
 
   useEffect(() => {
-    if (!client) return;
+    if (!client || !callId) {
+      setIsCallLoading(false);
+      return;
+    }
+
+    setIsCallLoading(true);
     
     const loadCall = async () => {
       try {
         // https://getstream.io/video/docs/react/guides/querying-calls/#filters
-        const { calls } = await client.queryCalls({ filter_conditions: { id } });
+        const { calls } = await client.queryCalls({ filter_conditions: { id: callId } });
 
         if (calls.length > 0) setCall(calls[0]);
 
@@ -25,7 +31,7 @@ export const useGetCallById = (id: string | string[]) => {
     };
 
     loadCall();
-  }, [client, id]);
+  }, [callId, client]);
 
   return { call, isCallLoading };
 };
